@@ -14,6 +14,7 @@ create table if not exists posts (
   type text not null check (type in ('FREE_FOOD', 'CHEAP_FOOD')),
   title text not null,
   description text not null,
+  image_url text,
   address text not null,
   state text not null,
   district text not null,

@@ -241,6 +241,9 @@ textarea {
 
 .card-media {
   height: 150px;
+  width: 100%;
+  display: block;
+  object-fit: cover;
   background: linear-gradient(120deg, #dcfce7, #e0e7ff);
 }
 

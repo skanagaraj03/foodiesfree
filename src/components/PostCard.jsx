@@ -5,7 +5,11 @@ export default function PostCard({ post }) {
 
   return (
     <article className="card">
-      <div className="card-media" />
+      {post.image_url ? (
+        <img className="card-media" src={post.image_url} alt={post.title} />
+      ) : (
+        <div className="card-media" />
+      )}
       <div className="card-body">
         <h3 style={{ margin: "0 0 0.35rem" }}>{post.title}</h3>
         <p className="meta">{post.address}</p>

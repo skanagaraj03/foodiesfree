@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { createPost, createPostContact } from "../lib/api";
+import { createPost, createPostContact, uploadImageToCloudinary } from "../lib/api";
 
 export default function NewPostPage() {
   const [form, setForm] = useState({
     type: "FREE_FOOD",
     title: "",
     description: "",
+    image_file: null,
     address: "",
     state: "",
     district: "",
@@ -22,7 +23,7 @@ export default function NewPostPage() {
   async function onSubmit(e) {
     e.preventDefault();
     try {
-      const { mobile_number, availability_type, day_of_week, start_time, end_time, ...postFields } = form;
+      const { mobile_number, availability_type, day_of_week, start_time, end_time, image_file, ...postFields } = form;
       if (!start_time || !end_time) {
         alert("Please select both start time and end time.");
         return;
@@ -31,6 +32,12 @@ export default function NewPostPage() {
         alert("Please select the day.");
         return;
       }
+      if (!image_file) {
+        alert("Please choose an image.");
+        return;
+      }
+
+      const imageUrl = await uploadImageToCloudinary(image_file);
 
       const timingLine =
         availability_type === "EVERYDAY"
@@ -40,6 +47,7 @@ export default function NewPostPage() {
       const postId = await createPost({
         ...postFields,
         description: `${postFields.description}\n\n${timingLine}`,
+        image_url: imageUrl,
         food_time: null,
         lat: form.lat ? Number(form.lat) : null,
         lng: form.lng ? Number(form.lng) : null,
@@ -52,6 +60,7 @@ export default function NewPostPage() {
         ...prev,
         title: "",
         description: "",
+        image_file: null,
         address: "",
         mobile_number: "",
         availability_type: "EVERYDAY",
@@ -80,6 +89,12 @@ export default function NewPostPage() {
             <option value="CHEAP_FOOD">Cheap Food</option>
           </select>
           <input required placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <input
+            required
+            type="file"
+            accept="image/*"
+            onChange={(e) => setForm({ ...form, image_file: e.target.files?.[0] || null })}
+          />
           <textarea required placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={4} />
           <input required placeholder="Address" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
           <input required placeholder="State" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
